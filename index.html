@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>test.py</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<style>
+body{background:#101010;color:#dedede;font:clamp(15px,4.4vw,19px)/1.6 Consolas,"Courier New","Microsoft JhengHei",monospace;margin:0}
+main{max-width:34em;margin:auto;padding:clamp(18px,7vh,85px) 5vw 32px}
+#text{white-space:pre-wrap;overflow-wrap:anywhere}
+#text:after{content:"";display:inline-block;width:.56em;height:1em;vertical-align:-.13em;background:currentColor;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{visibility:hidden}}
+i{font-style:normal;color:#ff8989;line-height:1.07;display:block;white-space:pre;margin:.8em 0}
+button{background:none;border:0;padding:12px 0;color:#ccc;font:inherit;font-size:.95em;cursor:pointer;margin-top:1em}
+button:hover{color:white}
+@media(max-height:830px){main{padding-top:3vh;padding-bottom:0}body{font-size:min(4.4vw,2.25vh,18px);line-height:1.5}button{margin-top:0}}@media(max-height:650px){main{padding-top:12px}body{font-size:15px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){#text:after{animation:none}}
+</style>
+<main>
+<div id="text">C:\Users\me&gt; </div>
+<button type="button" hidden>[ 執行 ]</button>
+<noscript>請用支援 JavaScript 的瀏覽器開啟這個檔案。</noscript>
+</main>
+<script>
+const box=document.querySelector('#text'),play=document.querySelector('button');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const heart=[
+'   ***   ***',
+'  ***** *****',
+' *************',
+' *************',
+'  ***********',
+'   *********',
+'    *******',
+'     *****',
+'      ***',
+'       *'
+];
+const seq=[
+[0,box.textContent],
+[320,'python test.py',100],
+[2050,'\n\n[o_o]  系統啟動中...'],
+[2900,'\n[o_o]  偵測到特殊對象'],
+[3700,'\n       湯老鴨寶貝',125],
+[5050,'\n\n[!_!]  心跳異常'],
+[6150,'\n       嘗試恢復正常',70],
+[6870,'.'],[7250,'.'],[7620,'.'],
+[8500,'\n       ^C'],
+[9000,'\n       已取消。'],
+[9960,'\n\n[^_^]  我喜歡這個狀態。',65],
+[11300,heart,100],
+[12600,'湯老鴨寶貝，我愛你。',145],
+[14600,'\n\n愛你.exe 執行中  (終止條件: 無)',0]
+];
+let timer, nodes, started, pausedAt=null, playing=false;
+function run(){
+ if(playing || document.hidden)return;
+ playing=true;
+ play.hidden=true;
+ box.replaceChildren();
+ nodes=seq.map(([,s])=>box.appendChild(document.createElement(Array.isArray(s)?'i':'span')));
+ started=performance.now();
+ window.scrollTo(0,0);
+ update();
+}
+function update(){
+ const t=performance.now()-started;
+ seq.forEach(([at,str,speed],idx)=>{
+  const el=nodes[idx];
+  if(t<at){el.style.display='none';return}
+  el.style.display='';
+  const part=speed&&!reduced.matches?str.slice(0,1+Math.floor((t-at)/speed)):str;
+  const value=Array.isArray(part)?part.join('\n'):part;
+  if(el.textContent!==value)el.textContent=value;
+ });
+ if(t<15000)timer=setTimeout(update,50);
+ else{
+  playing=false;
+  play.textContent='[ 再跑一次 ]';
+  play.hidden=false;
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!playing)return;
+ if(document.hidden && pausedAt===null){
+  pausedAt=performance.now();
+  clearTimeout(timer);
+ }else if(!document.hidden && pausedAt!==null){
+  started+=performance.now()-pausedAt;
+  pausedAt=null;
+  update();
+ }
+});
+play.onclick=run;
+play.hidden=false;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.repeat&&e.target!==play)run();
+});
+</script>
+</html>
+
+
